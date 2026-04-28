@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Admin Dashboard | The CATERING</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: #f5f3ff;
+    margin: 0;
+}
+
+/* NAVBAR */
+.navbar {
+    background: rgb(106,16,167);
+    padding: 15px 30px;
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+}
+
+/* CONTAINER */
+.container {
+    max-width: 1100px;
+    margin: 40px auto;
+    padding: 20px;
+}
+
+/* CARD STYLE */
+.card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+}
+
+/* LOGIN */
+.login-box {
+    max-width: 400px;
+    margin: auto;
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+    margin-top: 10px;
+}
+
+button {
+    background: rgb(106,16,167);
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 10px;
+}
+
+button:hover {
+    background: rgb(51,0,192);
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+th {
+    background: rgb(106,16,167);
+    color: white;
+}
+
+th, td {
+    padding: 12px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+}
+
+tr:hover {
+    background: #f9f9f9;
+}
+
+/* ACTION BUTTONS */
+.delete-btn {
+    background: red;
+}
+
+.logout-btn {
+    float: right;
+    background: #333;
+}
+
+.clear-btn {
+    margin-top: 15px;
+    background: red;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="navbar">Admin Dashboard - The CATERING</div>
+
+<div class="container">
+
+    <!-- LOGIN -->
+    <div id="login-section" class="card login-box">
+        <h2>Owner Login</h2>
+        <input type="password" id="admin-pass" placeholder="Enter Password">
+        <button onclick="loadData()">Login</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" style="display:none;">
+        <div class="card">
+            <h2>Customer Orders</h2>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Order</th>
+                        <th>Price</th>
+                        <th>Address</th>
+                        <th>Date</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body"></tbody>
+            </table>
+
+            <button class="clear-btn" onclick="clearAll()">Clear All</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+const ADMIN_PASSWORD = "Pruthvi19";
+
+function loadData() {
+    const password = document.getElementById("admin-pass").value;
+
+    if (password !== ADMIN_PASSWORD) {
+        alert("Wrong Password!");
+        return;
+    }
+
+    document.getElementById("login-section").style.display = "none";
+    document.getElementById("dashboard").style.display = "block";
+
+    renderTable();
+}
+
+function renderTable() {
+    const tableBody = document.getElementById("table-body");
+    tableBody.innerHTML = "";
+
+    const inquiries = JSON.parse(localStorage.getItem("inquiries")) || [];
+
+    inquiries.forEach((item, index) => {
+        tableBody.innerHTML += `
+            <tr>
+                <td>${item.id}</td>
+                <td>${item.name}</td>
+                <td>${item.email}</td>
+                <td>${item.order}</td>
+                <td>₹${item.price}</td>
+                <td>${item.address}</td>
+                <td>${item.date}</td>
+                <td>
+                    <button class="delete-btn" onclick="deleteRow(${index})">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function deleteRow(index) {
+    let inquiries = JSON.parse(localStorage.getItem("inquiries")) || [];
+    inquiries.splice(index, 1);
+    localStorage.setItem("inquiries", JSON.stringify(inquiries));
+    renderTable();
+}
+
+function clearAll() {
+    if (confirm("Delete all orders?")) {
+        localStorage.removeItem("inquiries");
+        renderTable();
+    }
+}
+
+function logout() {
+    location.reload();
+}
+</script>
+
+</body>
+</html>
